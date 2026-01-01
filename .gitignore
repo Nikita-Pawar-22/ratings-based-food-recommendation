@@ -1,0 +1,46 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+pids/
+*.pid
+*.seed
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# Build
+dist/
+build/
+coverage/
+
+# Python
+venv/
+venv*/
+__pycache__/
+*.pyc
+
+# Packaging
+*.egg-info/
+pip-wheel-metadata/
+*.egg
+
+# Misc
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

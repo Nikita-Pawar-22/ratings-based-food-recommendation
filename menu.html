@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Menu | Foodie</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">🍔 Foodie</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="restaurants.html">Restaurants</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="cart.html">Cart 🛒</a></li>
+    </ul>
+  </nav>
+
+  <!-- Menu Section -->
+  <section class="menu">
+    <h2 id="restaurant-name">Menu</h2>
+    <div class="menu-grid" id="menu-items"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Foodie. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const menus = {
+      "Spice Hub": [
+        { name: "Chicken Biryani", price: 180, image: "images/1.jpeg" },
+        { name: "Paneer Butter Masala", price: 150, image: "images/2.jpg" },
+        { name: "Butter Naan", price: 40, image: "images/3.webp" }
+      ],
+      "Pizza Mania": [
+        { name: "Margherita Pizza", price: 250, image: "images/4.jpg" },
+        { name: "Pepperoni Pizza", price: 300, image: "images/5.jpeg" },
+        { name: "Garlic Bread", price: 120, image: "images/6.jpg" }
+      ],
+      "Sushi World": [
+        { name: "Salmon Sushi", price: 350, image: "images/7.jpg" },
+        { name: "Tuna Roll", price: 320, image: "images/8.webp" },
+        { name: "Veg Maki", price: 250, image: "images/9.webp" }
+      ],
+      "Taco Fiesta": [
+        { name: "Beef Taco", price: 140, image: "images/10.webp" },
+        { name: "Veggie Taco", price: 120, image: "images/11.jpg" },
+        { name: "Cheese Quesadilla", price: 150, image: "images/12.jpg" }
+      ],
+      "Dragon Bowl": [
+        { name: "Sweet & Sour Chicken", price: 220, image: "images/13.jpg" },
+        { name: "Fried Rice", price: 150, image: "images/14.jpg" },
+        { name: "Chow Mein", price: 180, image: "images/15.png" }
+      ],
+      "Burger Boss": [
+        { name: "Cheese Burger", price: 200, image: "images/16.avif" },
+        { name: "Veggie Burger", price: 180, image: "images/17.webp" },
+        { name: "French Fries", price: 90, image: "images/18.jpg" }
+      ],
+      "Green Garden": [
+        { name: "Vegan Salad", price: 170, image: "images/19.png" },
+        { name: "Tofu Wrap", price: 190, image: "images/20.jpg" },
+        { name: "Avocado Smoothie", price: 130, image: "images/21.jpg" }
+      ],
+      "Burger Kingdom": [
+        { name: "Double Cheese Burger", price: 220, image: "images/A.jpg" },
+        { name: "Crispy Chicken Burger", price: 210, image: "images/B.jpg" },
+        { name: "Curly Fries", price: 100, image: "images/C.jpg" }
+      ],
+      "Green Delight": [
+        { name: "Quinoa Salad", price: 180, image: "images/D.webp" },
+        { name: "Vegan Buddha Bowl", price: 200, image: "images/E.jpg" },
+        { name: "Green Smoothie", price: 140, image: "images/F.jpg" }
+      ],
+      "Curry Kingdom": [
+        { name: "Mutton Rogan Josh", price: 220, image: "images/22.jpg" },
+        { name: "Veg Korma", price: 160, image: "images/23.jpg" },
+        { name: "Jeera Rice", price: 80, image: "images/24.jpg" }
+      ],
+      "Bella Italia": [
+        { name: "Spaghetti Carbonara", price: 240, image: "images/25.jpg" },
+        { name: "Lasagna", price: 280, image: "images/26.jpg" },
+        { name: "Tiramisu", price: 150, image: "images/27.jpg" }
+      ],
+      "Wok Express": [
+        { name: "Pad Thai", price: 220, image: "images/28.webp" },
+        { name: "Tom Yum Soup", price: 180, image: "images/29.jpg" },
+        { name: "Spring Rolls", price: 100, image: "images/30.jpg" }
+      ],
+      "Grill & Chill": [
+        { name: "BBQ Chicken", price: 300, image: "images/31.jpg" },
+        { name: "Grilled Corn", price: 90, image: "images/32.jpg" },
+        { name: "BBQ Ribs", price: 350, image: "images/33.jpg" }
+      ],
+      "The Dumpling House": [
+        { name: "Steamed Dumplings", price: 120, image: "images/34.jpeg" },
+        { name: "Fried Dumplings", price: 130, image: "images/35.jpg" },
+        { name: "Soup Dumplings", price: 150, image: "images/36.avif" }
+      ],
+      "Café Mocha": [
+        { name: "Cappuccino", price: 150, image: "images/G.webp" },
+        { name: "Chocolate Muffin", price: 100, image: "images/H.jpg" },
+        { name: "Iced Latte", price: 160, image: "images/I.webp" }
+      ],
+      "Kebab Express": [
+        { name: "Chicken Seekh Kebab", price: 180, image: "images/J.jpg" },
+        { name: "Lamb Kebab Roll", price: 200, image: "images/K.jpg" },
+        { name: "Falafel Wrap", price: 150, image: "images/L.jpg" }
+      ],
+      "Pasta House": [
+        { name: "Penne Alfredo", price: 230, image: "images/M.jpeg" },
+        { name: "Spaghetti Bolognese", price: 250, image: "images/N.jpeg" },
+        { name: "Garlic Breadsticks", price: 90, image: "images/O.webp" }
+      ],
+      "Biryani Nation": [
+        { name: "Hyderabadi Chicken Biryani", price: 220, image: "images/P.jpg" },
+        { name: "Veg Dum Biryani", price: 190, image: "images/Q.jpg" },
+        { name: "Raita", price: 60, image: "images/R.webp" }
+      ],
+      "Vegan Vibes": [
+        { name: "Vegan Bowl", price: 200, image: "images/S.jpg" },
+        { name: "Oatmeal Pancakes", price: 170, image: "images/T.jpg" },
+        { name: "Green Detox Juice", price: 120, image: "images/U.jpg" }
+      ]
+
+    };
+    
+    function getRestaurantName() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("restaurant");
+    }
+
+    function renderMenu(restaurant) {
+      const menuContainer = document.getElementById("menu-items");
+      const restaurantName = document.getElementById("restaurant-name");
+      const items = menus[restaurant];
+
+      if (!items) {
+        restaurantName.textContent = `Menu - ${restaurant || "Unknown"}`;
+        menuContainer.innerHTML = "<p>No menu available for this restaurant.</p>";
+        return;
+      }
+
+      restaurantName.textContent = `Menu - ${restaurant}`;
+
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "menu-card";
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" />
+          <h3>${item.name}</h3>
+          <p class="price">₹${item.price}</p>
+          <button class="btn add-to-cart">Add to Cart</button>
+        `;
+
+        const btn = card.querySelector(".add-to-cart");
+        btn.addEventListener("click", () => {
+          addToCart(item, restaurant);
+        });
+
+        menuContainer.appendChild(card);
+      });
+    }
+
+    function addToCart(item, restaurant) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+      const existingItem = cart.find(i => i.name === item.name && i.restaurant === restaurant);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ ...item, restaurant, quantity: 1 });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${item.name} added to cart.`);
+    }
+
+    const selectedRestaurant = getRestaurantName();
+    renderMenu(selectedRestaurant);
+  </script>
+</body>
+</html>

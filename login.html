@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Foodie</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <h2 id="form-title">Login to Foodie</h2>
+
+    <!-- Login Form -->
+    <form id="login-form" class="auth-form">
+      <input type="email" id="login-email" placeholder="Email" required />
+      <input type="password" id="login-password" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signup-form" class="auth-form hidden">
+      <input type="text" id="signup-name" placeholder="Full Name" required />
+      <input type="email" id="signup-email" placeholder="Email" required />
+      <input type="password" id="signup-password" placeholder="Password" required />
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <p class="toggle-text">
+      Don't have an account?
+      <a href="#" id="toggle-link">Sign up</a>
+    </p>
+  </div>
+
+  <script>
+    // Save the referring page if coming from another page
+    if (!localStorage.getItem("redirectAfterLogin") && document.referrer && !document.referrer.includes("login.html")) {
+      localStorage.setItem("redirectAfterLogin", document.referrer);
+    }
+
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const toggleLink = document.getElementById("toggle-link");
+    const formTitle = document.getElementById("form-title");
+
+    // Toggle between login and signup forms
+    toggleLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      const isLogin = !signupForm.classList.contains("hidden");
+
+      if (isLogin) {
+        signupForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        formTitle.innerText = "Login to Foodie";
+        toggleLink.innerText = "Sign up";
+      } else {
+        signupForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        formTitle.innerText = "Create an account";
+        toggleLink.innerText = "Login";
+      }
+    });
+
+    // Login functionality
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+
+      try {
+        const response = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("userId", data.userId);
+          alert("Login successful!");
+          const redirectPage = localStorage.getItem("redirectAfterLogin") || "menu.html";
+          localStorage.removeItem("redirectAfterLogin");
+          window.location.href = redirectPage;
+        } else {
+          alert(data.error || "Login failed.");
+        }
+      } catch (err) {
+        alert("Server error.");
+        console.error(err);
+      }
+    });
+
+    // Signup functionality
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value;
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+
+      try {
+        const response = await fetch("http://localhost:3000/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("userId", data.userId);
+          alert("Account created and logged in!");
+          const redirectPage = localStorage.getItem("redirectAfterLogin") || "menu.html";
+          localStorage.removeItem("redirectAfterLogin");
+          window.location.href = redirectPage;
+        } else {
+          alert(data.error || "Signup failed.");
+        }
+      } catch (err) {
+        alert("Server error.");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

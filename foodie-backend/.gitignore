@@ -1,0 +1,27 @@
+# Python virtual environment
+venv/
+venv*/
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Logs
+*.log
+
+# Environment
+.env
+instance/
+
+# Model / data artifacts
+*.pkl
+*.joblib
+
+# Test
+.pytest_cache/

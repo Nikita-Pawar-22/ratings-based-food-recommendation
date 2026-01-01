@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart | Foodie</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 300px;
+      text-align: center;
+    }
+    .hidden {
+      display: none;
+    }
+    .rating-item {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">🍔 Foodie</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="restaurants.html">Restaurants</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="cart.html">Cart 🛒</a></li>
+    </ul>
+  </nav>
+
+  <!-- Cart Section -->
+  <section class="cart">
+    <h2>Your Cart 🛒</h2>
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-total">
+      <h3>Total: ₹<span id="totalAmount">0</span></h3>
+      <button class="btn" id="checkoutBtn">Proceed to Checkout</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Foodie. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const cartItemsContainer = document.getElementById("cartItems");
+    const totalAmountEl = document.getElementById("totalAmount");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    function renderCart() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cartItemsContainer.innerHTML = "";
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+        checkoutBtn.disabled = true;
+        totalAmountEl.textContent = 0;
+        return;
+      }
+
+      cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "cart-item";
+        itemDiv.innerHTML = `<p><strong>${item.name}</strong> (x${item.quantity}) - ₹${itemTotal}</p>`;
+        cartItemsContainer.appendChild(itemDiv);
+      });
+
+      totalAmountEl.textContent = total.toFixed(2);
+      checkoutBtn.disabled = false;
+    }
+
+    checkoutBtn.addEventListener("click", () => {
+      const isLoggedIn = localStorage.getItem("isLoggedIn");
+      if (isLoggedIn !== "true") {
+        alert("You must be logged in to checkout.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      if (cart.length > 0) {
+        const pendingOrder = {
+          items: cart,
+          timestamp: Date.now(),
+          restaurantName: cart[0]?.restaurant || "Unknown"
+        };
+
+        const deliveryTime = Date.now() + 1 * 60 * 1000;
+        localStorage.setItem("pendingOrder", JSON.stringify(pendingOrder));
+        localStorage.setItem("deliveryTime", deliveryTime.toString());
+
+        // Save to MongoDB (port 3000)
+        fetch("http://localhost:3000/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: localStorage.getItem("userId") || "guest",
+            restaurantName: pendingOrder.restaurantName,
+            items: cart,
+            timestamp: new Date()
+          })
+        }).catch(err => console.error("Error saving order:", err));
+
+        localStorage.removeItem("cart");
+        window.location.href = "thankyou.html";
+      }
+    });
+
+    renderCart();
+  </script>
+
+  <!-- Rating Modal after Delivery -->
+  <script>
+    (function () {
+      const now = Date.now();
+      const deliveryTime = parseInt(localStorage.getItem("deliveryTime") || 0);
+      const pendingOrder = JSON.parse(localStorage.getItem("pendingOrder") || "null");
+
+      if (pendingOrder && now >= deliveryTime) {
+        const modal = document.createElement("div");
+        modal.className = "modal";
+        modal.innerHTML = `
+          <div class="modal-content">
+            <h3>Rate your items 🍽️</h3>
+            <div id="ratingFormPopup"></div>
+            <button class="btn" id="submitRatingsPopup">Submit Ratings</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        const ratingForm = document.getElementById("ratingFormPopup");
+
+        pendingOrder.items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "rating-item";
+          div.innerHTML = `
+            <p>${item.name}</p>
+            <select data-item='${item.name}' data-restaurant='${item.restaurant}'>
+              <option value="">--Rate--</option>
+              <option value="1">⭐</option>
+              <option value="2">⭐⭐</option>
+              <option value="3">⭐⭐⭐</option>
+              <option value="4">⭐⭐⭐⭐</option>
+              <option value="5">⭐⭐⭐⭐⭐</option>
+            </select>
+          `;
+          ratingForm.appendChild(div);
+        });
+
+        document.getElementById("submitRatingsPopup").addEventListener("click", () => {
+          const selects = ratingForm.querySelectorAll("select");
+          const itemRatings = JSON.parse(localStorage.getItem("ratings")) || {};
+          const restaurantRatings = JSON.parse(localStorage.getItem("restaurantRatings")) || {};
+
+          selects.forEach(select => {
+            const itemName = select.getAttribute("data-item");
+            const restaurantName = select.getAttribute("data-restaurant");
+            const rating = parseInt(select.value);
+
+            if (!isNaN(rating)) {
+              if (!itemRatings[itemName]) itemRatings[itemName] = [];
+              itemRatings[itemName].push(rating);
+
+              if (!restaurantRatings[restaurantName]) restaurantRatings[restaurantName] = [];
+              restaurantRatings[restaurantName].push(rating);
+
+              fetch("http://localhost:3000/api/ratings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  userId: localStorage.getItem("userId") || "guest",
+                  restaurantName,
+                  menuItem: itemName,
+                  rating,
+                  timestamp: new Date()
+                })
+              }).catch(err => console.error("Error saving rating:", err));
+            }
+          });
+
+          localStorage.setItem("ratings", JSON.stringify(itemRatings));
+          localStorage.setItem("restaurantRatings", JSON.stringify(restaurantRatings));
+          localStorage.removeItem("pendingOrder");
+          localStorage.removeItem("deliveryTime");
+
+          document.body.removeChild(modal);
+          alert("Thanks for your feedback!");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

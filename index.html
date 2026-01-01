@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foodie | Home</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">🍔Foodie</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="restaurants.html">Restaurants</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="cart.html">Cart 🛒</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <h1>Delicious food delivered to your door 🍕</h1>
+    <p>Order from your favorite restaurants and rate your experience!</p>
+    <a href="restaurants.html" class="btn">Browse Restaurants</a>
+  </header>
+
+  <!-- Top Rated Restaurants -->
+  <section class="featured">
+    <h2>Top Rated Restaurants 🍽️</h2>
+    <div class="restaurant-grid" id="topRatedGrid">
+      <!-- Dynamic top-rated restaurant cards will be inserted here -->
+    </div>
+  </section>
+
+  <!-- Recommended for You -->
+<section class="recommended">
+  <h2 style="text-align: center; font-size: 2rem; margin-bottom: 1rem;">Recommended for You ❤️</h2>
+  <p style="text-align: center; margin: 0 auto 2rem auto; max-width: 600px; color: #555;">
+    Based on your past orders and ratings, we've picked a few restaurants you'll love.
+  </p>
+  <div class="restaurant-grid" id="recommendationGrid">
+    <!-- Personalized recommendations will be inserted here -->
+  </div>
+</section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Foodie. All rights reserved.</p>
+  </footer>
+
+  <!-- Logout Functionality -->
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      localStorage.setItem("isLoggedIn", "false");
+      localStorage.removeItem("userId");
+      alert("You have been logged out.");
+      window.location.href = "index.html";
+    });
+  </script>
+
+  <!-- Dynamic Top Rated & Recommended Restaurants Script -->
+  <script>
+    const restaurants = [
+      { name: "Spice Hub", cuisine: "Indian", image: "images/restaurant1.jpg", defaultRating: 4.8 },
+      { name: "Pizza Mania", cuisine: "Italian", image: "images/restaurant2.jpg", defaultRating: 4.6 },
+      { name: "Sushi World", cuisine: "Japanese", image: "images/restaurant3.jpeg", defaultRating: 4.9 },
+      { name: "Burger Kingdom", cuisine: "American", image: "images/restaurant4.jpg", defaultRating: 4.7 },
+      { name: "Taco Fiesta", cuisine: "Mexican", image: "images/restaurant5.png", defaultRating: 4.5 },
+      { name: "Green Delight", cuisine: "Vegan", image: "images/restaurant6.jpeg", defaultRating: 4.9 },
+      { name: "Dragon Bowl", cuisine: "Chinese", image: "images/restaurant7.jpg", defaultRating: 4.6 },
+      { name: "Café Mocha", cuisine: "Café & Desserts", image: "images/restaurant8.jpeg", defaultRating: 4.8 },
+      { name: "Kebab Express", cuisine: "Middle Eastern", image: "images/restaurant9.avif", defaultRating: 4.7 },
+      { name: "Pasta House", cuisine: "Italian", image: "images/restaurant10.avif", defaultRating: 4.5 },
+      { name: "Biryani Nation", cuisine: "Indian", image: "images/restaurant11.jpg", defaultRating: 4.9 },
+      { name: "Vegan Vibes", cuisine: "Healthy & Vegan", image: "images/restaurant12.jpg", defaultRating: 4.8 },
+      { name: "Burger Boss", cuisine: "American", image: "images/Burger.avif", defaultRating: 4.1 },
+      { name: "Green Garden", cuisine: "Vegan", image: "images/green.avif", defaultRating: 4.7 },
+      { name: "Curry Kingdom", cuisine: "Indian", image: "images/curry.jpg", defaultRating: 3.5 },
+      { name: "Bella Italia", cuisine: "Italian", image: "images/bella.jpg", defaultRating: 4.0 },
+      { name: "Wok Express", cuisine: "Thai", image: "images/wok.webp", defaultRating: 3.9 },
+      { name: "Grill & Chill", cuisine: "BBQ", image: "images/grill.jpg", defaultRating: 4.6 },
+      { name: "The Dumpling House", cuisine: "Chinese", image: "images/dumpling.jpg", defaultRating: 2.9 }
+    ];
+
+    function calculateAverageRating(ratings) {
+      if (!ratings || ratings.length === 0) return null;
+      const sum = ratings.reduce((a, b) => a + b, 0);
+      return (sum / ratings.length).toFixed(1);
+    }
+
+    function renderTopRatedRestaurants() {
+      const storedRatings = JSON.parse(localStorage.getItem("restaurantRatings")) || {};
+      const grid = document.getElementById("topRatedGrid");
+      grid.innerHTML = "";
+
+      const topRated = restaurants.filter(r => {
+        const ratings = storedRatings[r.name];
+        const avg = parseFloat(calculateAverageRating(ratings) || r.defaultRating);
+        return avg >= 4.5;
+      });
+
+      topRated.forEach(r => {
+        const ratings = storedRatings[r.name];
+        const avg = calculateAverageRating(ratings) || r.defaultRating;
+
+        const card = document.createElement("div");
+        card.className = "restaurant-card";
+        card.innerHTML = `
+          <img src="${r.image}" alt="${r.name}" />
+          <h3>${r.name}</h3>
+          <p>⭐ ${avg} | ${r.cuisine}</p>
+          <a href="menu.html?restaurant=${encodeURIComponent(r.name)}" class="btn">View Menu</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function renderRecommendations() {
+      const userId = localStorage.getItem("userId");
+      if (!userId) return;
+
+      try {
+        const res = await fetch("http://localhost:3000/api/ratings");
+        const allRatings = await res.json();
+
+        const userRatings = allRatings.filter(r => r.userId === userId);
+
+        const restaurantScores = {};
+        userRatings.forEach(r => {
+          if (!restaurantScores[r.restaurantName]) {
+            restaurantScores[r.restaurantName] = { total: 0, count: 0 };
+          }
+          restaurantScores[r.restaurantName].total += r.rating;
+          restaurantScores[r.restaurantName].count += 1;
+        });
+
+        const sortedRecommendations = Object.entries(restaurantScores)
+          .map(([name, { total, count }]) => ({
+            name,
+            avg: (total / count).toFixed(1),
+          }))
+          .sort((a, b) => b.avg - a.avg)
+          .slice(0, 6);
+
+        const recommended = sortedRecommendations.map(rec =>
+          restaurants.find(r => r.name === rec.name)
+        ).filter(Boolean);
+
+        const recGrid = document.getElementById("recommendationGrid");
+        recGrid.innerHTML = "";
+
+        recommended.forEach(r => {
+          const card = document.createElement("div");
+          card.className = "restaurant-card";
+          card.innerHTML = `
+            <img src="${r.image}" alt="${r.name}" />
+            <h3>${r.name}</h3>
+            <p>Recommended Based on Your Ratings</p>
+            <a href="menu.html?restaurant=${encodeURIComponent(r.name)}" class="btn">Order Again</a>
+          `;
+          recGrid.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error("Error fetching recommendations:", err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTopRatedRestaurants();
+      renderRecommendations();
+    });
+  </script>
+</body>
+</html>

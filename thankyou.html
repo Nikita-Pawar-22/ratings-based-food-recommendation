@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thank You | Foodie</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff8f0;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      padding: 4rem 2rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    .emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #ff7b00;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      font-size: 1.2rem;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .btn {
+      padding: 0.8rem 1.8rem;
+      background: #ff7b00;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #e06c00;
+      transform: scale(1.05);
+    }
+
+    /* Rating Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .rating-item {
+      margin-bottom: 1rem;
+    }
+
+    select {
+      padding: 0.4rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 100%;
+      max-width: 200px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="emoji">🎉</div>
+    <h1>Thank you for your order!</h1>
+    <p>Your food is on the way.<br>Hope you enjoy every bite! 😋</p>
+    <button class="btn" onclick="window.location.href='index.html'">Back to Home</button>
+  </div>
+
+  <!-- Rating Modal -->
+  <div id="ratingModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Rate your items 🍽️</h3>
+      <div id="ratingForm"></div>
+      <button class="btn" id="submitRatings">Submit Ratings</button>
+    </div>
+  </div>
+
+  <script>
+    const ratingModal = document.getElementById("ratingModal");
+    const ratingForm = document.getElementById("ratingForm");
+    const submitBtn = document.getElementById("submitRatings");
+
+    function showRatingModal(pendingOrder) {
+      ratingForm.innerHTML = "";
+
+      pendingOrder.items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "rating-item";
+        div.innerHTML = `
+          <p>${item.name}</p>
+          <select data-item='${item.name}' data-restaurant='${item.restaurant}'>
+            <option value="">--Rate--</option>
+            <option value="1">⭐</option>
+            <option value="2">⭐⭐</option>
+            <option value="3">⭐⭐⭐</option>
+            <option value="4">⭐⭐⭐⭐</option>
+            <option value="5">⭐⭐⭐⭐⭐</option>
+          </select>
+        `;
+        ratingForm.appendChild(div);
+      });
+
+      ratingModal.classList.remove("hidden");
+    }
+
+    function saveRatingsAndFinish() {
+      const selects = ratingForm.querySelectorAll("select");
+      const itemRatings = JSON.parse(localStorage.getItem("ratings")) || {};
+      const restaurantRatings = JSON.parse(localStorage.getItem("restaurantRatings")) || {};
+
+      selects.forEach(select => {
+        const itemName = select.getAttribute("data-item");
+        const restaurantName = select.getAttribute("data-restaurant");
+        const rating = parseInt(select.value);
+
+        if (!isNaN(rating)) {
+          if (!itemRatings[itemName]) itemRatings[itemName] = [];
+          itemRatings[itemName].push(rating);
+
+          if (!restaurantRatings[restaurantName]) restaurantRatings[restaurantName] = [];
+          restaurantRatings[restaurantName].push(rating);
+        }
+      });
+
+      localStorage.setItem("ratings", JSON.stringify(itemRatings));
+      localStorage.setItem("restaurantRatings", JSON.stringify(restaurantRatings));
+      localStorage.removeItem("pendingOrder");
+      ratingModal.classList.add("hidden");
+      alert("Thank you for your feedback!");
+    }
+
+    submitBtn.addEventListener("click", saveRatingsAndFinish);
+
+    window.addEventListener("load", () => {
+      const pendingOrder = JSON.parse(localStorage.getItem("pendingOrder"));
+      if (pendingOrder) {
+        const elapsed = Date.now() - pendingOrder.timestamp;
+        const delay = 1 * 60 * 1000; // 2 minutes
+
+        if (elapsed >= delay) {
+          showRatingModal(pendingOrder);
+        } else {
+          setTimeout(() => {
+            showRatingModal(pendingOrder);
+          }, delay - elapsed);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
